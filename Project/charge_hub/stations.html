@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stations - ChargeHub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>Charging Stations</h2>
+    <a href="home.html">Home</a>
+</header>
+
+<div class="container">
+
+    <input type="text" id="searchInput"
+           placeholder="Search by station name or location"
+           oninput="displayStations()">
+
+    <select id="availabilityFilter" onchange="displayStations()">
+        <option value="all">All Stations</option>
+        <option value="Available">Available</option>
+        <option value="Busy">Busy</option>
+        <option value="Offline">Offline</option>
+    </select>
+
+    <select id="sortPrice" onchange="displayStations()">
+        <option value="">Sort By</option>
+        <option value="low">Price Low to High</option>
+        <option value="high">Price High to Low</option>
+    </select>
+
+    <div id="stationList"></div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

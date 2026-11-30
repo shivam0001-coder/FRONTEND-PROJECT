@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cost Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>Charging Cost Calculator</h2>
+    <a href="home.html">Home</a>
+</header>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Calculate Charging Cost</h2>
+
+        <input type="number" id="batteryCapacity"
+               placeholder="Battery Capacity (kWh)">
+
+        <input type="number" id="currentBattery"
+               placeholder="Current Battery (%)">
+
+        <input type="number" id="targetBattery"
+               placeholder="Target Battery (%)">
+
+        <input type="number" id="unitPrice"
+               placeholder="Price per kWh (₹)">
+
+        <button class="btn" onclick="calculateCost()">Calculate</button>
+
+        <h3 id="costResult"></h3>
+
+    </div>
+
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>

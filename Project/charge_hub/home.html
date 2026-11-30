@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - ChargeHub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>⚡ ChargeHub</h2>
+    <a href="profile.html">👤 Profile</a>
+</header>
+
+<div class="container">
+
+    <h1>Find Charging Stations</h1>
+    <p>Charge your vehicle anytime, anywhere.</p>
+
+    <input type="text" id="homeSearch" placeholder="Search charging stations">
+
+    <button class="btn" onclick="searchStation()">Search</button>
+
+    <div class="map">
+        📍 Charging stations map
+        <p>🟢 Available &nbsp; 🟠 Busy &nbsp; 🔴 Offline</p>
+    </div>
+
+    <h2>Quick Menu</h2>
+
+    <div class="grid">
+
+        <a href="stations.html" class="card">🔌 Stations</a>
+
+        <a href="trip-planner.html" class="card">🗺️ Trip Planner</a>
+
+        <a href="compare.html" class="card">⚖️ Compare Prices</a>
+
+        <a href="calculator.html" class="card">💰 Cost Calculator</a>
+
+        <a href="favourites.html" class="card">❤️ Favourites</a>
+
+        <a href="history.html" class="card">📋 Booking History</a>
+
+    </div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

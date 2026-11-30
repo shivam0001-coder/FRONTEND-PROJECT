@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Slot</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h2>Book Charging Slot</h2>
+    <a href="stations.html">Back</a>
+</header>
+
+<div class="container">
+
+    <div class="card">
+        <h3 id="bookingStationName">Station</h3>
+
+        <form onsubmit="bookSlot(event)">
+
+            <label>Select Date</label>
+            <input type="date" id="bookingDate" required>
+
+            <label>Select Time</label>
+            <select id="bookingTime" required>
+                <option value="">Choose Slot</option>
+                <option>09:00 AM</option>
+                <option>10:00 AM</option>
+                <option>11:00 AM</option>
+                <option>12:00 PM</option>
+                <option>01:00 PM</option>
+                <option>02:00 PM</option>
+                <option>03:00 PM</option>
+                <option>04:00 PM</option>
+                <option>05:00 PM</option>
+                <option>06:00 PM</option>
+            </select>
+
+            <button class="btn" type="submit">Confirm Booking</button>
+
+        </form>
+    </div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
