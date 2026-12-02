@@ -1,10 +1,4 @@
-// ========================================
-// CHARGEHUB MAIN JAVASCRIPT
-// ========================================
-
-
-// ---------- LOCAL STORAGE HELPERS ----------
-
+// LOCAL STORAGE
 function getData(key) {
     return JSON.parse(localStorage.getItem(key)) || [];
 }
@@ -13,448 +7,271 @@ function saveData(key, data) {
     localStorage.setItem(key, JSON.stringify(data));
 }
 
-
-// ---------- STATION SEARCH ----------
-
+// SEARCH STATION
 function searchStation() {
-
-    const search = document.getElementById("homeSearch").value;
-
+    let search = document.getElementById("homeSearch").value;
     localStorage.setItem("stationSearch", search);
-
     window.location.href = "stations.html";
 }
 
-
-// ---------- DISPLAY STATIONS ----------
-
+// DISPLAY STATIONS
 function displayStations() {
-
-    const stationList = document.getElementById("stationList");
-
-    if (!stationList) return;
-
-    const searchInput = document.getElementById("searchInput");
-    const filterInput = document.getElementById("availabilityFilter");
-    const sortInput = document.getElementById("sortPrice");
-
-    const search = searchInput.value.toLowerCase();
-    const filter = filterInput.value;
-    const sort = sortInput.value;
-
-    let filteredStations = stations.filter(station => {
-
-        const matchesSearch =
-            station.name.toLowerCase().includes(search) ||
-            station.location.toLowerCase().includes(search);
-
-        const matchesFilter =
-            filter === "all" || station.status === filter;
-
-        return matchesSearch && matchesFilter;
-    });
-
-    // Sort stations by price
-
-    if (sort === "low") {
-        filteredStations.sort((a, b) => a.price - b.price);
-    }
-
-    if (sort === "high") {
-        filteredStations.sort((a, b) => b.price - a.price);
-    }
-
-    stationList.innerHTML = "";
-
-    if (filteredStations.length === 0) {
-        stationList.innerHTML = "<p>No stations found.</p>";
-        return;
-    }
-
-    filteredStations.forEach(station => {
-
-        stationList.innerHTML += `
-            <div class="station-card">
-
-                <h3>${station.name}</h3>
-
-                <p>📍 ${station.location}</p>
-                <p>📏 ${station.distance} km away</p>
-                <p>💰 ₹${station.price}/kWh</p>
-                <p>⭐ ${station.rating}</p>
-                <p>🔌 ${station.chargers} Chargers</p>
-                <p>⚡ ${station.power}</p>
-
-                <p class="${station.status.toLowerCase()}">
-                    ${station.status}
-                </p>
-
-                <a href="station-details.html?id=${station.id}"
-                   class="btn">
-                   View Details
-                </a>
-
-            </div>
-        `;
-    });
-}
-
-
-// ---------- STATION DETAILS ----------
-
-function displayStationDetails() {
-
-    const details = document.getElementById("stationDetails");
-
-    if (!details) return;
-
-    const params = new URLSearchParams(window.location.search);
-
-    const id = Number(params.get("id"));
-
-    const station = stations.find(s => s.id === id);
-
-    if (!station) {
-        details.innerHTML = "<h2>Station not found</h2>";
-        return;
-    }
-
-    details.innerHTML = `
-        <h2>${station.name}</h2>
-
-        <p>📍 Location: ${station.location}</p>
-        <p>📏 Distance: ${station.distance} km</p>
-        <p>💰 Price: ₹${station.price}/kWh</p>
-        <p>⭐ Rating: ${station.rating}</p>
-        <p>🔌 Chargers: ${station.chargers}</p>
-        <p>⚡ Power: ${station.power}</p>
-        <p>Connector: ${station.connector}</p>
-        <p>Status: ${station.status}</p>
-
-        <button class="btn" onclick="addFavourite(${station.id})">
-            ❤️ Add Favourite
-        </button>
-
-        <button class="btn" onclick="openBooking(${station.id})">
-            Book Slot
-        </button>
-    `;
-}
-
-
-// ---------- BOOKING PAGE ----------
-
-function openBooking(id) {
-
-    localStorage.setItem("selectedStation", id);
-
-    window.location.href = "booking.html";
-}
-
-
-// ---------- BOOK SLOT ----------
-
-function bookSlot(event) {
-
-    event.preventDefault();
-
-    const date = document.getElementById("bookingDate").value;
-    const time = document.getElementById("bookingTime").value;
-
-    const stationId = Number(localStorage.getItem("selectedStation"));
-
-    const station = stations.find(s => s.id === stationId);
-
-    if (!station) {
-        alert("Station not found!");
-        return;
-    }
-
-    if (station.status !== "Available") {
-        alert("This station is currently unavailable.");
-        return;
-    }
-
-    const bookings = getData("bookings");
-
-    const newBooking = {
-        bookingId: Date.now(),
-        stationId: station.id,
-        stationName: station.name,
-        location: station.location,
-        date: date,
-        time: time,
-        status: "Confirmed"
-    };
-
-    bookings.push(newBooking);
-
-    saveData("bookings", bookings);
-
-    alert("Booking Confirmed!");
-
-    window.location.href = "history.html";
-}
-
-
-// ---------- BOOKING PAGE STATION NAME ----------
-
-function displayBookingStation() {
-
-    const name = document.getElementById("bookingStationName");
-
-    if (!name) return;
-
-    const stationId = Number(localStorage.getItem("selectedStation"));
-
-    const station = stations.find(s => s.id === stationId);
-
-    if (station) {
-        name.innerText = station.name;
-    }
-}
-
-
-// ---------- FAVOURITES ----------
-
-function addFavourite(id) {
-
-    let favourites = getData("favourites");
-
-    if (favourites.includes(id)) {
-        alert("Station already in favourites!");
-        return;
-    }
-
-    favourites.push(id);
-
-    saveData("favourites", favourites);
-
-    alert("Station added to favourites!");
-}
-
-
-function displayFavourites() {
-
-    const list = document.getElementById("favouriteList");
-
+    let list = document.getElementById("stationList");
     if (!list) return;
 
-    const favourites = getData("favourites");
+    let search = document.getElementById("searchInput").value.toLowerCase();
+    let filter = document.getElementById("availabilityFilter").value;
+    let sort = document.getElementById("sortPrice").value;
 
-    list.innerHTML = "";
-
-    const favouriteStations = stations.filter(s =>
-        favourites.includes(s.id)
+    let result = stations.filter(s =>
+        (s.name.toLowerCase().includes(search) ||
+        s.location.toLowerCase().includes(search)) &&
+        (filter === "all" || s.status === filter)
     );
 
-    if (favouriteStations.length === 0) {
-        list.innerHTML = "<p>No favourite stations added.</p>";
-        return;
-    }
+    if (sort === "low") result.sort((a, b) => a.price - b.price);
+    if (sort === "high") result.sort((a, b) => b.price - a.price);
 
-    favouriteStations.forEach(station => {
+    list.innerHTML = result.length ? "" : "No stations found.";
 
+    result.forEach(s => {
         list.innerHTML += `
             <div class="station-card">
-
-                <h3>${station.name}</h3>
-                <p>📍 ${station.location}</p>
-                <p>💰 ₹${station.price}/kWh</p>
-
-                <a href="station-details.html?id=${station.id}"
-                   class="btn">
-                   View Station
+                <h3>${s.name}</h3>
+                <p>📍 ${s.location}</p>
+                <p>📏 ${s.distance} km</p>
+                <p>💰 ₹${s.price}/kWh</p>
+                <p>⭐ ${s.rating}</p>
+                <p>🔌 ${s.chargers} Chargers</p>
+                <p>⚡ ${s.power}</p>
+                <p>${s.status}</p>
+                <a class="btn" href="station-details.html?id=${s.id}">
+                    View Details
                 </a>
-
-                <button class="btn logout"
-                    onclick="removeFavourite(${station.id})">
-                    Remove
-                </button>
-
-            </div>
-        `;
+            </div>`;
     });
 }
 
+// STATION DETAILS
+function displayStationDetails() {
+    let box = document.getElementById("stationDetails");
+    if (!box) return;
 
-function removeFavourite(id) {
+    let id = Number(new URLSearchParams(location.search).get("id"));
+    let s = stations.find(x => x.id === id);
 
-    let favourites = getData("favourites");
-
-    favourites = favourites.filter(fav => fav !== id);
-
-    saveData("favourites", favourites);
-
-    displayFavourites();
-}
-
-
-// ---------- BOOKING HISTORY ----------
-
-function displayHistory() {
-
-    const history = document.getElementById("bookingHistory");
-
-    if (!history) return;
-
-    const bookings = getData("bookings");
-
-    history.innerHTML = "";
-
-    if (bookings.length === 0) {
-        history.innerHTML = "<p>No bookings found.</p>";
+    if (!s) {
+        box.innerHTML = "Station not found";
         return;
     }
 
-    bookings.slice().reverse().forEach(booking => {
-
-        history.innerHTML += `
-            <div class="station-card">
-
-                <h3>${booking.stationName}</h3>
-
-                <p>📍 ${booking.location}</p>
-                <p>📅 ${booking.date}</p>
-                <p>🕒 ${booking.time}</p>
-                <p>Status: ${booking.status}</p>
-
-                ${
-                    booking.status === "Confirmed"
-                    ? `<button class="btn logout"
-                        onclick="cancelBooking(${booking.bookingId})">
-                        Cancel Booking
-                       </button>`
-                    : ""
-                }
-
-            </div>
-        `;
-    });
+    box.innerHTML = `
+        <h2>${s.name}</h2>
+        <p>Location: ${s.location}</p>
+        <p>Distance: ${s.distance} km</p>
+        <p>Price: ₹${s.price}/kWh</p>
+        <p>Rating: ${s.rating}</p>
+        <p>Chargers: ${s.chargers}</p>
+        <p>Power: ${s.power}</p>
+        <p>Connector: ${s.connector}</p>
+        <p>Status: ${s.status}</p>
+        <button onclick="addFavourite(${s.id})">Add Favourite</button>
+        <button onclick="openBooking(${s.id})">Book Slot</button>`;
 }
 
+// BOOKING
+function openBooking(id) {
+    localStorage.setItem("selectedStation", id);
+    location.href = "booking.html";
+}
 
-function cancelBooking(id) {
+function displayBookingStation() {
+    let name = document.getElementById("bookingStationName");
+    if (!name) return;
+
+    let id = Number(localStorage.getItem("selectedStation"));
+    let s = stations.find(x => x.id === id);
+    if (s) name.innerText = s.name;
+}
+
+function bookSlot(event) {
+    event.preventDefault();
+
+    let id = Number(localStorage.getItem("selectedStation"));
+    let s = stations.find(x => x.id === id);
+
+    if (!s || s.status !== "Available") {
+        alert("Station is unavailable!");
+        return;
+    }
 
     let bookings = getData("bookings");
 
-    bookings = bookings.map(booking => {
-
-        if (booking.bookingId === id) {
-            booking.status = "Cancelled";
-        }
-
-        return booking;
+    bookings.push({
+        bookingId: Date.now(),
+        stationId: id,
+        stationName: s.name,
+        location: s.location,
+        date: document.getElementById("bookingDate").value,
+        time: document.getElementById("bookingTime").value,
+        status: "Confirmed"
     });
 
     saveData("bookings", bookings);
-
-    alert("Booking Cancelled!");
-
-    displayHistory();
+    alert("Booking Confirmed!");
+    location.href = "history.html";
 }
 
+// FAVOURITES
+function addFavourite(id) {
+    let fav = getData("favourites");
 
-// ---------- PRICE COMPARISON ----------
+    if (fav.includes(id)) {
+        alert("Already added!");
+        return;
+    }
 
-function displayComparison() {
+    fav.push(id);
+    saveData("favourites", fav);
+    alert("Added to favourites!");
+}
 
-    const list = document.getElementById("comparisonList");
-
+function displayFavourites() {
+    let list = document.getElementById("favouriteList");
     if (!list) return;
 
-    const sortedStations = [...stations].sort((a, b) =>
-        a.price - b.price
-    );
+    let fav = getData("favourites");
+    let result = stations.filter(s => fav.includes(s.id));
 
-    list.innerHTML = "<h2>Stations Sorted by Price</h2>";
+    list.innerHTML = "";
 
-    sortedStations.forEach(station => {
+    if (!result.length) {
+        list.innerHTML = "No favourite stations.";
+        return;
+    }
 
+    result.forEach(s => {
         list.innerHTML += `
             <div class="station-card">
-
-                <h3>${station.name}</h3>
-
-                <p>📍 ${station.location}</p>
-                <p>📏 ${station.distance} km</p>
-                <p>💰 ₹${station.price}/kWh</p>
-                <p>⭐ ${station.rating}</p>
-                <p>Status: ${station.status}</p>
-
-            </div>
-        `;
+                <h3>${s.name}</h3>
+                <p>${s.location}</p>
+                <p>₹${s.price}/kWh</p>
+                <a href="station-details.html?id=${s.id}">View Station</a>
+                <button onclick="removeFavourite(${s.id})">Remove</button>
+            </div>`;
     });
 }
 
+function removeFavourite(id) {
+    let fav = getData("favourites").filter(x => x !== id);
+    saveData("favourites", fav);
+    displayFavourites();
+}
 
-// ---------- COST CALCULATOR ----------
+// BOOKING HISTORY
+function displayHistory() {
+    let box = document.getElementById("bookingHistory");
+    if (!box) return;
 
+    let bookings = getData("bookings").reverse();
+    box.innerHTML = "";
+
+    if (!bookings.length) {
+        box.innerHTML = "No bookings found.";
+        return;
+    }
+
+    bookings.forEach(b => {
+        box.innerHTML += `
+            <div class="station-card">
+                <h3>${b.stationName}</h3>
+                <p>${b.location}</p>
+                <p>Date: ${b.date}</p>
+                <p>Time: ${b.time}</p>
+                <p>Status: ${b.status}</p>
+                ${b.status === "Confirmed" ?
+                `<button onclick="cancelBooking(${b.bookingId})">Cancel</button>` : ""}
+            </div>`;
+    });
+}
+
+function cancelBooking(id) {
+    let bookings = getData("bookings");
+
+    bookings.forEach(b => {
+        if (b.bookingId === id) b.status = "Cancelled";
+    });
+
+    saveData("bookings", bookings);
+    displayHistory();
+}
+
+// PRICE COMPARISON
+function displayComparison() {
+    let box = document.getElementById("comparisonList");
+    if (!box) return;
+
+    let result = [...stations].sort((a, b) => a.price - b.price);
+    box.innerHTML = "<h2>Stations by Price</h2>";
+
+    result.forEach(s => {
+        box.innerHTML += `
+            <div class="station-card">
+                <h3>${s.name}</h3>
+                <p>${s.location}</p>
+                <p>₹${s.price}/kWh</p>
+                <p>Rating: ${s.rating}</p>
+                <p>Status: ${s.status}</p>
+            </div>`;
+    });
+}
+
+// COST CALCULATOR
 function calculateCost() {
+    let capacity = Number(document.getElementById("batteryCapacity").value);
+    let current = Number(document.getElementById("currentBattery").value);
+    let target = Number(document.getElementById("targetBattery").value);
+    let price = Number(document.getElementById("unitPrice").value);
 
-    const capacity = Number(document.getElementById("batteryCapacity").value);
-    const current = Number(document.getElementById("currentBattery").value);
-    const target = Number(document.getElementById("targetBattery").value);
-    const price = Number(document.getElementById("unitPrice").value);
-
-    if (
-        capacity <= 0 ||
-        current < 0 ||
-        target > 100 ||
-        current > 100 ||
-        target <= current ||
-        price < 0
-    ) {
-        alert("Please enter valid values.");
+    if (capacity <= 0 || current < 0 || current > 100 ||
+        target > 100 || target <= current || price < 0) {
+        alert("Enter valid values!");
         return;
     }
 
-    const energy = capacity * (target - current) / 100;
+    let energy = capacity * (target - current) / 100;
+    let cost = energy * price;
 
-    const cost = energy * price;
-
-    document.getElementById("costResult").innerHTML = `
-        Energy Required: ${energy.toFixed(2)} kWh <br>
-        Estimated Charging Cost: ₹${cost.toFixed(2)}
-    `;
+    document.getElementById("costResult").innerHTML =
+        `Energy: ${energy.toFixed(2)} kWh<br>
+         Estimated Cost: ₹${cost.toFixed(2)}`;
 }
 
-
-// ---------- TRIP PLANNER ----------
-
+// TRIP PLANNER
 function planTrip() {
+    let from = document.getElementById("origin").value;
+    let to = document.getElementById("destination").value;
+    let battery = Number(document.getElementById("battery").value);
+    let range = Number(document.getElementById("range").value);
 
-    const origin = document.getElementById("origin").value;
-    const destination = document.getElementById("destination").value;
-    const battery = Number(document.getElementById("battery").value);
-    const range = Number(document.getElementById("range").value);
-
-    if (!origin || !destination || range <= 0 || battery < 0 || battery > 100) {
-        alert("Please enter valid trip details.");
+    if (!from || !to || battery < 0 || battery > 100 || range <= 0) {
+        alert("Enter valid details!");
         return;
     }
 
-    const availableRange = range * battery / 100;
+    let available = range * battery / 100;
 
-    const tripResult = document.getElementById("tripResult");
-
-    tripResult.innerHTML = `
+    document.getElementById("tripResult").innerHTML = `
         <h3>Trip Summary</h3>
-        <p>From: ${origin}</p>
-        <p>To: ${destination}</p>
+        <p>From: ${from}</p>
+        <p>To: ${to}</p>
         <p>Battery: ${battery}%</p>
-        <p>Estimated Available Range: ${availableRange.toFixed(1)} km</p>
-        <p>Full Vehicle Range: ${range} km</p>
-        <p>Note: Actual distance and charging stops require map integration.</p>
-    `;
+        <p>Available Range: ${available.toFixed(1)} km</p>`;
 }
 
-
-// ---------- PROFILE ----------
-
+// PROFILE
 function saveProfile() {
-
-    const profile = {
+    let profile = {
         name: document.getElementById("userName").value,
         vehicle: document.getElementById("vehicleName").value,
         battery: document.getElementById("vehicleBattery").value,
@@ -462,42 +279,26 @@ function saveProfile() {
     };
 
     localStorage.setItem("profile", JSON.stringify(profile));
-
-    alert("Profile saved successfully!");
+    alert("Profile Saved!");
 }
-
 
 function loadProfile() {
+    let p = JSON.parse(localStorage.getItem("profile"));
+    if (!p) return;
 
-    const profile = JSON.parse(localStorage.getItem("profile"));
-
-    if (!profile) return;
-
-    if (document.getElementById("userName"))
-        document.getElementById("userName").value = profile.name || "";
-
-    if (document.getElementById("vehicleName"))
-        document.getElementById("vehicleName").value = profile.vehicle || "";
-
-    if (document.getElementById("vehicleBattery"))
-        document.getElementById("vehicleBattery").value = profile.battery || "";
-
-    if (document.getElementById("connector"))
-        document.getElementById("connector").value = profile.connector || "";
+    document.getElementById("userName").value = p.name || "";
+    document.getElementById("vehicleName").value = p.vehicle || "";
+    document.getElementById("vehicleBattery").value = p.battery || "";
+    document.getElementById("connector").value = p.connector || "";
 }
 
+// PAGE LOAD
+document.addEventListener("DOMContentLoaded", function() {
+    let saved = localStorage.getItem("stationSearch");
+    let input = document.getElementById("searchInput");
 
-// ---------- PAGE INITIALIZATION ----------
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    // Restore home search on stations page
-    const savedSearch = localStorage.getItem("stationSearch");
-
-    const searchInput = document.getElementById("searchInput");
-
-    if (searchInput && savedSearch) {
-        searchInput.value = savedSearch;
+    if (input && saved) {
+        input.value = saved;
         localStorage.removeItem("stationSearch");
     }
 
@@ -508,5 +309,4 @@ document.addEventListener("DOMContentLoaded", function () {
     displayHistory();
     displayComparison();
     loadProfile();
-
 });
